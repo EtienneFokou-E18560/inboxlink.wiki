@@ -2,6 +2,8 @@
 
 After you hold a `grantId`, read mail through InboxLink (not Gmail APIs directly).
 
+**Filters ship in `@inboxlink/sdk@0.1.1`** (and matching Production / self-host that includes the list-filter API). Pin that release when integrating.
+
 ## List
 
 ```http

@@ -5,10 +5,10 @@ Integrate Connect in a host app without touching Google OAuth credentials.
 ## 1. Install the SDK
 
 ```bash
-npm install @inboxlink/sdk
+npm install @inboxlink/sdk@0.1.1
 ```
 
-Until / besides npm, you can depend on the monorepo package via workspace or git. See [docs/publishing.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/publishing.md).
+Pin **0.1.1** (with `@inboxlink/core@0.1.1`) so you get Gmail list filters. See [SDK](SDK) · [Messages API](Messages-API). Until / besides npm, you can depend on the monorepo package via workspace or git — [docs/publishing.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/publishing.md).
 
 ## 2. Create a session and send the user to Connect
 
