@@ -2,14 +2,16 @@
 
 **Open-source “Plaid for email.”** Gmail-first mailbox connection infrastructure: Link-style Connect, vaulted OAuth tokens, and a normalized messages API. Host apps never hold Gmail refresh tokens.
 
-## Packages (pin these)
+## Packages
 
-| Package | Version | Install |
-|---------|---------|---------|
-| [`@inboxlink/sdk`](https://www.npmjs.com/package/@inboxlink/sdk/v/0.1.1) | **0.1.1** | `npm i @inboxlink/sdk@0.1.1` |
-| [`@inboxlink/core`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1) | **0.1.1** | companion types / crypto (pulled by the SDK) |
+| Package | npm today | Notes |
+|---------|-----------|-------|
+| [`@inboxlink/core`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1) | **0.1.1** (live) | Types / crypto helpers |
+| [`@inboxlink/sdk`](https://www.npmjs.com/package/@inboxlink/sdk) | **0.1.0** (latest) | Install: `npm i @inboxlink/sdk` |
 
-**Shipped in 0.1.1:** Gmail **message list filters** on `messages.list` / `messages.iterate` — `q`, `from` / `to` / `subject`, `label`, `includeSpamTrash`. Details: [Messages API](Messages-API) · [SDK](SDK).
+**SDK 0.1.1** is on **main** (filter helpers in source). It lands on npm **after [#40](https://github.com/EtienneFokou-E18560/inboxlink/pull/40) publish** — do not `npm i @inboxlink/sdk@0.1.1` yet.
+
+**Message list filters** (`q`, `from` / `to` / `subject`, `label`, `includeSpamTrash`) are already live on **Production HTTP** and **main**. Details: [Messages API](Messages-API) · [SDK](SDK).
 
 ## Production surfaces
 

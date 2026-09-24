@@ -2,7 +2,7 @@
 
 After you hold a `grantId`, read mail through InboxLink (not Gmail APIs directly).
 
-**Filters ship in `@inboxlink/sdk@0.1.1`** (and matching Production / self-host that includes the list-filter API). Pin that release when integrating.
+**Filters are live on Production HTTP and `main`.** Typed SDK filter options ship as **SDK 0.1.1 on main / after [#40](https://github.com/EtienneFokou-E18560/inboxlink/pull/40) publish**. npm `@inboxlink/sdk` latest remains **0.1.0** until that publish.
 
 ## List
 

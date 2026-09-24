@@ -1,29 +1,29 @@
-# SDK (`@inboxlink/sdk@0.1.1`)
+# SDK (`@inboxlink/sdk`)
 
 Host-app HTTP client for InboxLink. Gmail-first: Connect sessions, grant exchange, list/get messages, history sync.
 
 **Do not** ship `INBOXLINK_API_SECRET` to browsers. Hosts **never** set `GOOGLE_*`.
 
-## Install (pin 0.1.1)
+## Install (npm today)
 
 ```bash
-npm install @inboxlink/sdk@0.1.1
+npm install @inboxlink/sdk
+# → @inboxlink/sdk@0.1.0 (latest on the registry)
 ```
 
-Also available: [`@inboxlink/core@0.1.1`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1) (types / crypto helpers). Both MIT.
+**Live companion:** [`@inboxlink/core@0.1.1`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1).
 
-### What 0.1.1 adds
+**SDK 0.1.1 on main / after [#40](https://github.com/EtienneFokou-E18560/inboxlink/pull/40) publish** — that tarball will include client filter options. Until then, do **not** document or install `@inboxlink/sdk@0.1.1` from npm.
 
-Message **list filters** on `messages.list` / `messages.iterate` (forwarded to `GET /v1/grants/:id/messages`):
+### Filters (where they work today)
 
-| Option | Behavior |
-|--------|----------|
-| `q` | Full Gmail search string |
-| `from` / `to` / `subject` | Composed into `q` (AND-merged with raw `q`) |
-| `label` | Gmail label id(s) → `labelIds` |
-| `includeSpamTrash` | Include SPAM/TRASH |
+| Surface | Status |
+|---------|--------|
+| Production HTTP `GET /v1/grants/:id/messages` | **Live** (`q`, `from` / `to` / `subject`, `label`, `includeSpamTrash`) |
+| `main` source (server + SDK package tree) | **Live** |
+| npm `@inboxlink/sdk` | **0.1.0** — filter helpers after #40 publish |
 
-See [Messages API](Messages-API) for HTTP shape. No breaking changes to Connect / grants / get / sync signatures vs `0.1.0`.
+See [Messages API](Messages-API) for HTTP shape.
 
 ## Quick start (Production, single)
 
@@ -38,11 +38,8 @@ const session = await il.createConnectSession({
 });
 
 const { grantId } = await il.completeConnect({ redirectUrl: request.url });
-const page = await il.messages.list(grantId, {
-  limit: 20,
-  q: "is:unread",
-  label: ["INBOX"],
-});
+// Filters via HTTP query params work on Production today; SDK typed options land with 0.1.1 after #40.
+const page = await il.messages.list(grantId, { limit: 20 });
 ```
 
 ### Local / multi overrides
@@ -54,14 +51,14 @@ const il = new InboxLink({
 });
 ```
 
-## Surface (0.1.1)
+## Surface (npm 0.1.0 · main 0.1.1 pending publish)
 
 | Area | Methods |
 |------|---------|
 | Connect | `createConnectSession`, `completeConnect` |
 | Helpers | `parseConnectRedirect`, `connectUrlForToken`, `INBOXLINK_PRODUCTION_URL` |
 | Grants | `grants.exchange`, `grants.list`, `grants.revoke`, `grants.sync` |
-| Messages | `messages.list`, `messages.get`, `messages.iterate` (+ filters) |
+| Messages | `messages.list`, `messages.get`, `messages.iterate` |
 | Webhooks | `webhooks.verify` (HMAC helper; delivery not shipped yet) |
 
 ## Host env

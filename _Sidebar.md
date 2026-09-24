@@ -17,10 +17,11 @@
 - [`/health`](https://inboxlink-two.vercel.app/health) — JSON
 - [`/docs`](https://inboxlink-two.vercel.app/docs) — docs hub
 
-**npm (pin 0.1.1)**
+**npm**
 
-- [`@inboxlink/sdk@0.1.1`](https://www.npmjs.com/package/@inboxlink/sdk/v/0.1.1)
-- [`@inboxlink/core@0.1.1`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1)
+- [`@inboxlink/core@0.1.1`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1) — **live**
+- [`@inboxlink/sdk@0.1.0`](https://www.npmjs.com/package/@inboxlink/sdk) — latest on registry
+- SDK **0.1.1** on main / after [#40](https://github.com/EtienneFokou-E18560/inboxlink/pull/40) publish
 
 **Repo**
 
