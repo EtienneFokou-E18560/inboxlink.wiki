@@ -60,8 +60,10 @@ Optional Pub/Sub push (poll via `POST …/sync` remains the fallback):
 1. Create a Pub/Sub topic; grant **Publisher** to `gmail-api-push@system.gserviceaccount.com`.
 2. Push subscription → `https://<host>/v1/internal/gmail/push?token=<GMAIL_PUSH_SECRET>`.
 3. Set `GMAIL_PUBSUB_TOPIC`, `GMAIL_PUSH_SECRET`, `CRON_SECRET` on the server (never commit values).
-4. Watches renew daily via `GET|POST /v1/internal/cron/renew-gmail-watches` (Vercel Cron + optional GitHub Action).
-5. `POST /v1/grants/:id/sync` → **202** + `jobId`; poll `GET …/sync/jobs/:jobId`. Cron drains `sync_jobs`.
+4. Watches renew daily via `GET|POST /v1/internal/cron/renew-gmail-watches` (Vercel daily cron + GitHub Action).
+5. `POST /v1/grants/:id/sync` → **202** + `jobId`; poll `GET …/sync/jobs/:jobId`. Drain via GitHub Action (every 15m) + Vercel daily backup + deferred drain after enqueue.
+
+**Hobby note:** Vercel Hobby only allows **once-per-day** crons — sub-daily schedules fail the deployment. Use the GitHub Action for frequent `drain-sync-jobs`.
 
 History **404** / expired watch → re-bootstrap without crash. Full detail: [ops-runbook.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/ops-runbook.md).
 
