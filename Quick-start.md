@@ -6,18 +6,22 @@ Integrate Connect in a host app without touching Google OAuth credentials.
 
 ```bash
 npm install @inboxlink/sdk
-# latest on npm: 0.1.0
+# → @inboxlink/sdk@0.1.1
 ```
 
-[`@inboxlink/core@0.1.1`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1) is live. **SDK 0.1.1 on main / after [#40](https://github.com/EtienneFokou-E18560/inboxlink/pull/40) publish** for typed list filters — until then use Production HTTP filter query params (see [Messages API](Messages-API)). Workspace / git deps still work — [docs/publishing.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/publishing.md).
+[`@inboxlink/core@0.1.1`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1) and [`@inboxlink/sdk@0.1.1`](https://www.npmjs.com/package/@inboxlink/sdk) are live (typed list filters + `apiSecret`). Workspace / git deps still work — [docs/publishing.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/publishing.md).
 
 ## 2. Create a session and send the user to Connect
+
+Production is **`INBOXLINK_MODE=multi`**. Pass the host API secret on the **server** only:
 
 ```ts
 import { InboxLink } from "@inboxlink/sdk";
 
-// Production + single mode: zero config
-const il = new InboxLink();
+const il = new InboxLink({
+  // baseUrl defaults to https://inboxlink-two.vercel.app
+  apiSecret: process.env.INBOXLINK_API_SECRET, // required for Production
+});
 
 const session = await il.createConnectSession({
   externalUserId: user.id,
@@ -26,7 +30,7 @@ const session = await il.createConnectSession({
 // Redirect the browser to session.connectUrl
 ```
 
-Production base URL defaults to `https://inboxlink-two.vercel.app`. Hosts **never** set `GOOGLE_*`.
+Without Bearer / `apiSecret`, `POST /v1/link/sessions` returns **401**. Hosts **never** set `GOOGLE_*`. **Never** put `INBOXLINK_API_SECRET` in a browser bundle.
 
 ## 3. Exchange `public_token` → `grantId`
 
@@ -50,10 +54,11 @@ Confirm Production is healthy before live Connect:
 - Product: [`/home`](https://inboxlink-two.vercel.app/home)
 - Docs hub: [`/docs`](https://inboxlink-two.vercel.app/docs)
 - Human status: [`/status`](https://inboxlink-two.vercel.app/status)
-- Machine: [`/health`](https://inboxlink-two.vercel.app/health) → `"store":"postgres"`
+- Machine: [`/health`](https://inboxlink-two.vercel.app/health) → `"mode":"multi"`, `"store":"postgres"` (public; no secret)
+- Host secret set server-side; unauthenticated host APIs → 401
 
 ## Full guide
 
 - [docs/host-integration.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/host-integration.md)
 - [examples/host-integration/](https://github.com/EtienneFokou-E18560/inboxlink/tree/main/examples/host-integration)
-- Wiki: [Connect flow](Connect-flow) · [Messages API](Messages-API) · [SDK](SDK)
+- Wiki: [Connect flow](Connect-flow) · [Messages API](Messages-API) · [SDK](SDK) · [Security](Security)

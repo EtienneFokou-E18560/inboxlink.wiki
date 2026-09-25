@@ -16,6 +16,15 @@ Include impact, component (SDK / server / Connect), and whether Production or se
 
 **Out of scope examples:** compromised Google accounts; hosts that log `public_token` insecurely; misconfigured self-hosts; third-party CVEs already tracked by Dependabot unless InboxLink usage makes them newly exploitable.
 
+## Production multi + host secrets
+
+Production runs `INBOXLINK_MODE=multi` with `INBOXLINK_API_SECRET`. Host backends must send Bearer (SDK `apiSecret`).
+
+- **Never** put the API secret in browser JS, mobile apps, or public repos
+- Rotate by deploying a new secret, updating hosts, then retiring the old value
+- `/health` is public by design — it does not expose secrets
+- Connect and OAuth callback stay public but session-bound
+
 ## Operator hygiene
 
 - Keep Production / npm publisher 2FA on

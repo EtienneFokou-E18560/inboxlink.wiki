@@ -5,13 +5,13 @@ End-to-end path: **Host → Connect → Grant → Messages**.
 ```text
 Host backend                    InboxLink                         User browser
      |                               |                                  |
-     |-- POST /v1/link/sessions ---->|                                  |
+     |-- POST /v1/link/sessions ---->|  (Bearer required on Production)|
      |<-- { connectUrl, ... } -------|                                  |
      |-- redirect user to connectUrl ---------------------------------->|
      |                               |<-- Connect + Gmail OAuth --------|
      |                               |-- 302 to host redirectUri ------>|
      |<-- GET ?public_token=… ------------------------------------------|
-     |-- POST /v1/grants/exchange -->|                                  |
+     |-- POST /v1/grants/exchange -->|  (Bearer required on Production)|
      |<-- { grantId } ---------------|                                  |
 ```
 
@@ -22,11 +22,11 @@ Host backend                    InboxLink                         User browser
 | Google OAuth (`GOOGLE_CLIENT_*`) | **InboxLink server only** |
 | Postgres / vault / master key | **InboxLink server only** |
 | Host redirect URI | Host |
-| API Bearer secret | Host **only if** server is `multi` (Production is `single`) |
+| API Bearer secret | Host — **required** on Production (`multi`); optional only for `single` self-hosts |
 
 ## Session create
 
-`POST /v1/link/sessions` with `externalUserId`, `redirectUri`, optional `products` (default `["messages"]`).
+`POST /v1/link/sessions` with `externalUserId`, `redirectUri`, optional `products` (default `["messages"]`), plus `Authorization: Bearer <INBOXLINK_API_SECRET>` against Production.
 
 Response includes `connectUrl` — send the browser there.
 
@@ -41,7 +41,7 @@ Success redirect query params:
 | `public_token` | One-time exchange token (required) |
 | `link_token` | Optional correlation |
 
-Exchange once via `POST /v1/grants/exchange` → durable `grantId`. Persist `grantId` only.
+Exchange once via `POST /v1/grants/exchange` → durable `grantId`. Persist `grantId` only. Exchange from a **server** route that already has the API secret — never from a browser that would need the secret.
 
 On OAuth error, InboxLink shows an HTML error page instead of redirecting — treat a missing `public_token` as incomplete connect.
 
@@ -49,11 +49,11 @@ On OAuth error, InboxLink shows an HTML error page instead of redirecting — tr
 
 | Mode | Host Bearer |
 |------|-------------|
-| `single` (Production today) | Omit |
-| `multi` | Required on host API routes |
+| `single` (local demo default) | Omit |
+| `multi` (**Production today**) | Required on host API routes |
 
-Connect (`/v1/connect/…`) and OAuth callback stay public (session-bound).
+Connect (`/v1/connect/…`) and OAuth callback stay public (session-bound). `/health` stays public.
 
 ## Details
 
-[docs/host-integration.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/host-integration.md) · Product landing: [`/home`](https://inboxlink-two.vercel.app/home)
+[docs/host-integration.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/host-integration.md) · Product landing: [`/home`](https://inboxlink-two.vercel.app/home) · [Quick start](Quick-start) · [Security](Security)

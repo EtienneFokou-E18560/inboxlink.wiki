@@ -6,12 +6,8 @@
 
 | Package | npm today | Notes |
 |---------|-----------|-------|
-| [`@inboxlink/core`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1) | **0.1.1** (live) | Types / crypto helpers |
-| [`@inboxlink/sdk`](https://www.npmjs.com/package/@inboxlink/sdk) | **0.1.0** (latest) | Install: `npm i @inboxlink/sdk` |
-
-**SDK 0.1.1** is on **main** (filter helpers in source). It lands on npm **after [#40](https://github.com/EtienneFokou-E18560/inboxlink/pull/40) publish** — do not `npm i @inboxlink/sdk@0.1.1` yet.
-
-**Message list filters** (`q`, `from` / `to` / `subject`, `label`, `includeSpamTrash`) are already live on **Production HTTP** and **main**. Details: [Messages API](Messages-API) · [SDK](SDK).
+| [`@inboxlink/core`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1) | **0.1.1** | Types / crypto helpers |
+| [`@inboxlink/sdk`](https://www.npmjs.com/package/@inboxlink/sdk) | **0.1.1** | Install: `npm i @inboxlink/sdk` — includes `apiSecret` + list filters |
 
 ## Production surfaces
 
@@ -19,8 +15,12 @@
 |------|--------|-----|
 | `/home` | **Live** | [inboxlink-two.vercel.app/home](https://inboxlink-two.vercel.app/home) |
 | `/status` | **Live** | [inboxlink-two.vercel.app/status](https://inboxlink-two.vercel.app/status) |
-| `/health` | **Live** (JSON) | [inboxlink-two.vercel.app/health](https://inboxlink-two.vercel.app/health) |
+| `/health` | **Live** (JSON, **public**) | [inboxlink-two.vercel.app/health](https://inboxlink-two.vercel.app/health) |
 | `/docs` | **Live** | [inboxlink-two.vercel.app/docs](https://inboxlink-two.vercel.app/docs) |
+
+**Auth:** Production runs `INBOXLINK_MODE=multi`. Host APIs require `Authorization: Bearer <INBOXLINK_API_SECRET>` (SDK: `apiSecret`). Unauthenticated `POST /v1/link/sessions` returns **401**. `/health` stays public — expect `"mode":"multi"`, `"store":"postgres"`.
+
+Never ship the API secret to browsers. Hosts never set `GOOGLE_*`.
 
 - **Source / README:** [EtienneFokou-E18560/inboxlink](https://github.com/EtienneFokou-E18560/inboxlink)
 
@@ -32,10 +32,10 @@ This wiki is a scannable host portal. Prefer in-repo docs for full detail — li
 
 | Step | What happens |
 |------|----------------|
-| **Host** | Create a link session; send the user to `connectUrl` |
+| **Host** | Create a link session (with Bearer / `apiSecret`); send the user to `connectUrl` |
 | **Connect** | User completes Gmail OAuth on InboxLink |
-| **Grant** | Host exchanges one-time `public_token` → durable `grantId` |
-| **Messages** | List / get / sync mail with that grant (optional filters) |
+| **Grant** | Host exchanges one-time `public_token` → durable `grantId` (Bearer again) |
+| **Messages** | List / get / sync mail with that grant (optional filters; Bearer required) |
 
 ## License
 

@@ -10,18 +10,18 @@
 
 ---
 
-**Production**
+**Production** (`mode: multi`)
 
 - [`/home`](https://inboxlink-two.vercel.app/home) — landing
 - [`/status`](https://inboxlink-two.vercel.app/status) — human health
-- [`/health`](https://inboxlink-two.vercel.app/health) — JSON
+- [`/health`](https://inboxlink-two.vercel.app/health) — JSON (public)
 - [`/docs`](https://inboxlink-two.vercel.app/docs) — docs hub
+- Host APIs need Bearer / `apiSecret`
 
 **npm**
 
 - [`@inboxlink/core@0.1.1`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1) — **live**
-- [`@inboxlink/sdk@0.1.0`](https://www.npmjs.com/package/@inboxlink/sdk) — latest on registry
-- SDK **0.1.1** on main / after [#40](https://github.com/EtienneFokou-E18560/inboxlink/pull/40) publish
+- [`@inboxlink/sdk@0.1.1`](https://www.npmjs.com/package/@inboxlink/sdk) — **live** (`apiSecret` + filters)
 
 **Repo**
 

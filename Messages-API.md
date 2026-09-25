@@ -2,12 +2,13 @@
 
 After you hold a `grantId`, read mail through InboxLink (not Gmail APIs directly).
 
-**Filters are live on Production HTTP and `main`.** Typed SDK filter options ship as **SDK 0.1.1 on main / after [#40](https://github.com/EtienneFokou-E18560/inboxlink/pull/40) publish**. npm `@inboxlink/sdk` latest remains **0.1.0** until that publish.
+**Filters are live on Production HTTP** and in **`@inboxlink/sdk@0.1.1`**. Production is `multi` — send `Authorization: Bearer <INBOXLINK_API_SECRET>` (or SDK `apiSecret`) on these host routes. Never put the secret in a browser.
 
 ## List
 
 ```http
 GET /v1/grants/:grantId/messages?limit=20
+Authorization: Bearer <INBOXLINK_API_SECRET>
 ```
 
 SDK:
@@ -37,6 +38,7 @@ Invalid filters → `400` without calling Gmail.
 
 ```http
 GET /v1/grants/:grantId/messages/:messageId
+Authorization: Bearer <INBOXLINK_API_SECRET>
 ```
 
 Returns normalized fields plus attachment **metadata** (id, filename, mimeType, size) — not attachment bytes. Id may be InboxLink `msg_…` or Gmail id.
@@ -45,6 +47,7 @@ Returns normalized fields plus attachment **metadata** (id, filename, mimeType, 
 
 ```http
 POST /v1/grants/:grantId/sync
+Authorization: Bearer <INBOXLINK_API_SECRET>
 ```
 
 Inline Gmail history sync (`bootstrap` / `incremental` / `full`). Redis not required. SDK: `il.grants.sync(grantId)`.
@@ -55,4 +58,4 @@ If Gmail refresh fails, messages may return `needs_reauth`. Start a new Connect 
 
 ## Details
 
-[docs/host-integration.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/host-integration.md) · [SDK README](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/packages/sdk/README.md) · Ops: [`/status`](https://inboxlink-two.vercel.app/status)
+[docs/host-integration.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/host-integration.md) · [SDK README](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/packages/sdk/README.md) · Ops: [`/status`](https://inboxlink-two.vercel.app/status) · [Quick start](Quick-start)

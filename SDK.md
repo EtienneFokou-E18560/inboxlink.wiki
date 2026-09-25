@@ -4,33 +4,35 @@ Host-app HTTP client for InboxLink. Gmail-first: Connect sessions, grant exchang
 
 **Do not** ship `INBOXLINK_API_SECRET` to browsers. Hosts **never** set `GOOGLE_*`.
 
-## Install (npm today)
+## Install
 
 ```bash
 npm install @inboxlink/sdk
-# → @inboxlink/sdk@0.1.0 (latest on the registry)
+# → @inboxlink/sdk@0.1.1
 ```
 
-**Live companion:** [`@inboxlink/core@0.1.1`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1).
+**Companion:** [`@inboxlink/core@0.1.1`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1).
 
-**SDK 0.1.1 on main / after [#40](https://github.com/EtienneFokou-E18560/inboxlink/pull/40) publish** — that tarball will include client filter options. Until then, do **not** document or install `@inboxlink/sdk@0.1.1` from npm.
-
-### Filters (where they work today)
+### Filters
 
 | Surface | Status |
 |---------|--------|
 | Production HTTP `GET /v1/grants/:id/messages` | **Live** (`q`, `from` / `to` / `subject`, `label`, `includeSpamTrash`) |
-| `main` source (server + SDK package tree) | **Live** |
-| npm `@inboxlink/sdk` | **0.1.0** — filter helpers after #40 publish |
+| npm `@inboxlink/sdk@0.1.1` | **Live** — typed filter options + `apiSecret` |
 
 See [Messages API](Messages-API) for HTTP shape.
 
-## Quick start (Production, single)
+## Quick start (Production, multi)
+
+Production runs `INBOXLINK_MODE=multi`. Host APIs need Bearer:
 
 ```ts
 import { InboxLink, InboxLinkApiError } from "@inboxlink/sdk";
 
-const il = new InboxLink(); // baseUrl → https://inboxlink-two.vercel.app
+const il = new InboxLink({
+  // baseUrl → https://inboxlink-two.vercel.app
+  apiSecret: process.env.INBOXLINK_API_SECRET, // server-side only
+});
 
 const session = await il.createConnectSession({
   externalUserId: "user-1",
@@ -38,20 +40,25 @@ const session = await il.createConnectSession({
 });
 
 const { grantId } = await il.completeConnect({ redirectUrl: request.url });
-// Filters via HTTP query params work on Production today; SDK typed options land with 0.1.1 after #40.
-const page = await il.messages.list(grantId, { limit: 20 });
+const page = await il.messages.list(grantId, {
+  limit: 20,
+  q: "is:unread",
+  label: "INBOX",
+});
 ```
 
-### Local / multi overrides
+Omit `apiSecret` only against a **`single`**-mode self-host. Against Production, missing Bearer → **401**.
+
+### Local / self-host overrides
 
 ```ts
 const il = new InboxLink({
   baseUrl: process.env.INBOXLINK_BASE_URL ?? "http://localhost:8787",
-  apiSecret: process.env.INBOXLINK_API_SECRET, // multi only
+  apiSecret: process.env.INBOXLINK_API_SECRET, // required when that server is multi
 });
 ```
 
-## Surface (npm 0.1.0 · main 0.1.1 pending publish)
+## Surface (`@inboxlink/sdk@0.1.1`)
 
 | Area | Methods |
 |------|---------|
@@ -63,7 +70,7 @@ const il = new InboxLink({
 
 ## Host env
 
-Minimal knobs only — see [host.env.example](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/examples/host-integration/host.env.example). Do **not** copy the server `.env.example` into a host app.
+Minimal knobs only — see [host.env.example](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/examples/host-integration/host.env.example). Set `INBOXLINK_API_SECRET` for Production. Do **not** copy the server `.env.example` into a host app.
 
 ## Details
 
