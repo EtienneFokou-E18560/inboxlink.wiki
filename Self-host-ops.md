@@ -54,8 +54,11 @@ Env **names** (no values here): `DATABASE_URL`, `INBOXLINK_MASTER_KEY`, `PUBLIC_
 Full runbook: [docs/ops-runbook.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/ops-runbook.md)
 
 - Structured JSON logs (secrets redacted)
-- `needs_reauth` triage
-- OAuth callback failure matrix
-- Deploy smoke checklist
+- `needs_reauth` triage (refresh **fail-closed**)
+- Access-token cache (in-process; access tokens only)
+- OAuth callback failure matrix (**PKCE**; atomic `oauth_state` consume)
+- Gmail **429** / inline sync timeout notes
+- Deploy smoke checklist + scheduled [production-health-smoke](https://github.com/EtienneFokou-E18560/inboxlink/actions/workflows/production-health-smoke.yml)
+- `GET /v1/schema.sql` is Bearer-gated in `multi`
 
 Product: [`/home`](https://inboxlink-two.vercel.app/home) · Docs: [`/docs`](https://inboxlink-two.vercel.app/docs) · Status: [`/status`](https://inboxlink-two.vercel.app/status)

@@ -54,6 +54,8 @@ On OAuth error, InboxLink shows an HTML error page instead of redirecting — tr
 
 Connect (`/v1/connect/…`) and OAuth callback stay public (session-bound). `/health` stays public.
 
+Connect issues **S256 PKCE** and binds Google’s `state` to the link session. The callback **consumes `oauth_state` atomically** on first use — replaying the same callback URL yields the unknown-state error page. If Google omits a refresh token, InboxLink **fails closed** (no grant).
+
 ## Details
 
 [docs/host-integration.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/host-integration.md) · Product landing: [`/home`](https://inboxlink-two.vercel.app/home) · [Quick start](Quick-start) · [Security](Security)
