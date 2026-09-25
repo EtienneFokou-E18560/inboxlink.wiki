@@ -47,18 +47,19 @@ docker compose up -d   # Postgres recommended
 pnpm --filter @inboxlink/server dev
 ```
 
-Env **names** (no values here): `DATABASE_URL`, `INBOXLINK_MASTER_KEY`, `PUBLIC_BASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, optional `INBOXLINK_MODE` / `INBOXLINK_API_SECRET`. Default mode is `single` until you set `multi`. See [`.env.example`](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/.env.example).
+Env **names** (no values here): `DATABASE_URL`, `INBOXLINK_MASTER_KEY`, `PUBLIC_BASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, optional `INBOXLINK_MODE` / `INBOXLINK_API_SECRET`, optional `INBOXLINK_WEBHOOK_URL` / `INBOXLINK_WEBHOOK_SECRET` (host event delivery — both required to enable). Default mode is `single` until you set `multi`. See [`.env.example`](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/.env.example).
+
+## Host webhooks
+
+Outbound signed POSTs when URL + secret are both set. Events: `grant.connected`, `grant.needs_reauth`, `sync.completed`. Signature: `X-InboxLink-Signature: sha256=<hex>` (HMAC-SHA256 over raw body). Hosts verify with `@inboxlink/sdk` `webhooks.verify`. Delivery failures never break Connect. Details: [host-integration.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/host-integration.md#host-webhooks-signed-events) · [ops-runbook.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/ops-runbook.md).
 
 ## Ops topics (in-repo)
 
 Full runbook: [docs/ops-runbook.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/ops-runbook.md)
 
 - Structured JSON logs (secrets redacted)
-- `needs_reauth` triage (refresh **fail-closed**)
-- Access-token cache (in-process; access tokens only)
-- OAuth callback failure matrix (**PKCE**; atomic `oauth_state` consume)
-- Gmail **429** / inline sync timeout notes
-- Deploy smoke checklist + scheduled [production-health-smoke](https://github.com/EtienneFokou-E18560/inboxlink/actions/workflows/production-health-smoke.yml)
-- `GET /v1/schema.sql` is Bearer-gated in `multi`
+- `needs_reauth` triage
+- OAuth callback failure matrix
+- Deploy smoke checklist
 
 Product: [`/home`](https://inboxlink-two.vercel.app/home) · Docs: [`/docs`](https://inboxlink-two.vercel.app/docs) · Status: [`/status`](https://inboxlink-two.vercel.app/status)

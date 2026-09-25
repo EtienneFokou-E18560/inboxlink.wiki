@@ -13,15 +13,14 @@ npm install @inboxlink/sdk
 
 **Companion:** [`@inboxlink/core@0.1.1`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1).
 
-### List source + filters
+### Filters
 
 | Surface | Status |
 |---------|--------|
-| Default `messages.list` | **Synced store** — may return `syncedAt` / `historyId` |
-| `source: "live"` | Live Gmail list + filters (`q`, `from` / `to` / `subject`, `label`, `includeSpamTrash`) |
-| npm `@inboxlink/sdk@0.1.1` | Typed filter options + `apiSecret`; pass `source: "live"` for filters |
+| Production HTTP `GET /v1/grants/:id/messages` | **Live** (`q`, `from` / `to` / `subject`, `label`, `includeSpamTrash`) |
+| npm `@inboxlink/sdk@0.1.1` | **Live** — typed filter options + `apiSecret` |
 
-See [Messages API](Messages-API) for HTTP shape and freshness fields.
+See [Messages API](Messages-API) for HTTP shape.
 
 ## Quick start (Production, multi)
 
@@ -41,16 +40,28 @@ const session = await il.createConnectSession({
 });
 
 const { grantId } = await il.completeConnect({ redirectUrl: request.url });
-await il.grants.sync(grantId);
-const page = await il.messages.list(grantId, { limit: 20 });
-const live = await il.messages.list(grantId, {
-  source: "live",
+const page = await il.messages.list(grantId, {
+  limit: 20,
   q: "is:unread",
   label: "INBOX",
 });
 ```
 
 Omit `apiSecret` only against a **`single`**-mode self-host. Against Production, missing Bearer → **401**.
+
+### Webhooks
+
+When operators set `INBOXLINK_WEBHOOK_URL` + `INBOXLINK_WEBHOOK_SECRET` on InboxLink, your host receives signed POSTs (`grant.connected`, `grant.needs_reauth`, `sync.completed`). Verify with the raw body:
+
+```ts
+const ok = il.webhooks.verify({
+  payload: rawBody,
+  signatureHeader: request.headers.get("x-inboxlink-signature") ?? "",
+  secret: process.env.INBOXLINK_WEBHOOK_SECRET!,
+});
+```
+
+Header: `X-InboxLink-Signature: sha256=<hex>`. Full payload + retry notes: [host-integration.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/host-integration.md#host-webhooks-signed-events).
 
 ### Local / self-host overrides
 
@@ -69,7 +80,7 @@ const il = new InboxLink({
 | Helpers | `parseConnectRedirect`, `connectUrlForToken`, `INBOXLINK_PRODUCTION_URL` |
 | Grants | `grants.exchange`, `grants.list`, `grants.revoke`, `grants.sync` |
 | Messages | `messages.list`, `messages.get`, `messages.iterate` |
-| Webhooks | `webhooks.verify` (HMAC helper; delivery not shipped yet) |
+| Webhooks | `webhooks.verify` (HMAC over raw body; use with server-delivered events) |
 
 ## Host env
 
