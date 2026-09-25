@@ -22,12 +22,12 @@ Response includes `source: "store"` plus freshness when a sync cursor exists:
 SDK:
 
 ```ts
-await il.grants.sync(grantId); // populate / refresh cache
+await il.grants.sync(grantId); // enqueue job (202); poll getSyncJob or webhook
 const page = await il.messages.list(grantId, { limit: 25 });
 // page.syncedAt, page.historyId
 ```
 
-Run `POST …/sync` after Connect before expecting non-empty store lists.
+Run `POST …/sync` after Connect (then wait for job completion) before expecting non-empty store lists.
 
 ## List (live Gmail escape hatch)
 

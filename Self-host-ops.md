@@ -47,11 +47,23 @@ docker compose up -d   # Postgres recommended
 pnpm --filter @inboxlink/server dev
 ```
 
-Env **names** (no values here): `DATABASE_URL`, `INBOXLINK_MASTER_KEY`, `PUBLIC_BASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, optional `INBOXLINK_MODE` / `INBOXLINK_API_SECRET`, optional `INBOXLINK_WEBHOOK_URL` / `INBOXLINK_WEBHOOK_SECRET` (host event delivery — both required to enable). Default mode is `single` until you set `multi`. See [`.env.example`](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/.env.example).
+Env **names** (no values here): `DATABASE_URL`, `INBOXLINK_MASTER_KEY`, `PUBLIC_BASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, optional `INBOXLINK_MODE` / `INBOXLINK_API_SECRET`, optional `INBOXLINK_WEBHOOK_URL` / `INBOXLINK_WEBHOOK_SECRET` (host event delivery — both required to enable), optional `GMAIL_PUBSUB_TOPIC` / `GMAIL_PUSH_SECRET` / `CRON_SECRET` (Gmail push + cron). Default mode is `single` until you set `multi`. See [`.env.example`](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/.env.example).
 
 ## Host webhooks
 
-Outbound signed POSTs when URL + secret are both set. Events: `grant.connected`, `grant.needs_reauth`, `sync.completed`. Signature: `X-InboxLink-Signature: sha256=<hex>` (HMAC-SHA256 over raw body). Hosts verify with `@inboxlink/sdk` `webhooks.verify`. Delivery failures never break Connect. Details: [host-integration.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/host-integration.md#host-webhooks-signed-events) · [ops-runbook.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/ops-runbook.md).
+Outbound signed POSTs when URL + secret are both set. Events: `grant.connected`, `grant.needs_reauth`, `sync.completed`, `message.created` (push). Signature: `X-InboxLink-Signature: sha256=<hex>` (HMAC-SHA256 over raw body). Hosts verify with `@inboxlink/sdk` `webhooks.verify`. Delivery failures never break Connect. Details: [host-integration.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/host-integration.md#host-webhooks-signed-events) · [ops-runbook.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/ops-runbook.md).
+
+## Gmail push + async sync (Wave D)
+
+Optional Pub/Sub push (poll via `POST …/sync` remains the fallback):
+
+1. Create a Pub/Sub topic; grant **Publisher** to `gmail-api-push@system.gserviceaccount.com`.
+2. Push subscription → `https://<host>/v1/internal/gmail/push?token=<GMAIL_PUSH_SECRET>`.
+3. Set `GMAIL_PUBSUB_TOPIC`, `GMAIL_PUSH_SECRET`, `CRON_SECRET` on the server (never commit values).
+4. Watches renew daily via `GET|POST /v1/internal/cron/renew-gmail-watches` (Vercel Cron + optional GitHub Action).
+5. `POST /v1/grants/:id/sync` → **202** + `jobId`; poll `GET …/sync/jobs/:jobId`. Cron drains `sync_jobs`.
+
+History **404** / expired watch → re-bootstrap without crash. Full detail: [ops-runbook.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/ops-runbook.md).
 
 ## Ops topics (in-repo)
 

@@ -51,7 +51,7 @@ Omit `apiSecret` only against a **`single`**-mode self-host. Against Production,
 
 ### Webhooks
 
-When operators set `INBOXLINK_WEBHOOK_URL` + `INBOXLINK_WEBHOOK_SECRET` on InboxLink, your host receives signed POSTs (`grant.connected`, `grant.needs_reauth`, `sync.completed`). Verify with the raw body:
+When operators set `INBOXLINK_WEBHOOK_URL` + `INBOXLINK_WEBHOOK_SECRET` on InboxLink, your host receives signed POSTs (`grant.connected`, `grant.needs_reauth`, `sync.completed`, `message.created`). Verify with the raw body:
 
 ```ts
 const ok = il.webhooks.verify({
@@ -62,6 +62,10 @@ const ok = il.webhooks.verify({
 ```
 
 Header: `X-InboxLink-Signature: sha256=<hex>`. Full payload + retry notes: [host-integration.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/host-integration.md#host-webhooks-signed-events).
+
+### Async sync
+
+`grants.sync` returns `{ jobId, status: "queued" }` (HTTP 202). Poll `grants.getSyncJob(grantId, jobId)` or wait for the `sync.completed` webhook.
 
 ### Local / self-host overrides
 
@@ -78,7 +82,7 @@ const il = new InboxLink({
 |------|---------|
 | Connect | `createConnectSession`, `completeConnect` |
 | Helpers | `parseConnectRedirect`, `connectUrlForToken`, `INBOXLINK_PRODUCTION_URL` |
-| Grants | `grants.exchange`, `grants.list`, `grants.revoke`, `grants.sync` |
+| Grants | `grants.exchange`, `grants.list`, `grants.revoke`, `grants.sync`, `grants.getSyncJob` |
 | Messages | `messages.list`, `messages.get`, `messages.iterate` |
 | Webhooks | `webhooks.verify` (HMAC over raw body; use with server-delivered events) |
 
