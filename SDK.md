@@ -13,14 +13,15 @@ npm install @inboxlink/sdk
 
 **Companion:** [`@inboxlink/core@0.1.1`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1).
 
-### Filters
+### List source + filters
 
 | Surface | Status |
 |---------|--------|
-| Production HTTP `GET /v1/grants/:id/messages` | **Live** (`q`, `from` / `to` / `subject`, `label`, `includeSpamTrash`) |
-| npm `@inboxlink/sdk@0.1.1` | **Live** — typed filter options + `apiSecret` |
+| Default `messages.list` | **Synced store** — may return `syncedAt` / `historyId` |
+| `source: "live"` | Live Gmail list + filters (`q`, `from` / `to` / `subject`, `label`, `includeSpamTrash`) |
+| npm `@inboxlink/sdk@0.1.1` | Typed filter options + `apiSecret`; pass `source: "live"` for filters |
 
-See [Messages API](Messages-API) for HTTP shape.
+See [Messages API](Messages-API) for HTTP shape and freshness fields.
 
 ## Quick start (Production, multi)
 
@@ -40,8 +41,10 @@ const session = await il.createConnectSession({
 });
 
 const { grantId } = await il.completeConnect({ redirectUrl: request.url });
-const page = await il.messages.list(grantId, {
-  limit: 20,
+await il.grants.sync(grantId);
+const page = await il.messages.list(grantId, { limit: 20 });
+const live = await il.messages.list(grantId, {
+  source: "live",
   q: "is:unread",
   label: "INBOX",
 });
