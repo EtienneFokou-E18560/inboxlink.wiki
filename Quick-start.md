@@ -6,10 +6,10 @@ Integrate Connect in a host app without touching Google OAuth credentials.
 
 ```bash
 npm install @inboxlink/sdk
-# → @inboxlink/sdk@0.1.1
+# → @inboxlink/sdk@0.1.2
 ```
 
-[`@inboxlink/core@0.1.1`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1) and [`@inboxlink/sdk@0.1.1`](https://www.npmjs.com/package/@inboxlink/sdk) are live (typed list filters + `apiSecret`). Workspace / git deps still work — [docs/publishing.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/publishing.md).
+[`@inboxlink/core@0.1.2`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.2) and [`@inboxlink/sdk@0.1.2`](https://www.npmjs.com/package/@inboxlink/sdk) are live (typed list filters + `apiSecret`). Workspace / git deps still work — [docs/publishing.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/publishing.md).
 
 ## 2. Create a session and send the user to Connect
 

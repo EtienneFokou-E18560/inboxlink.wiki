@@ -8,17 +8,23 @@ Host-app HTTP client for InboxLink. Gmail-first: Connect sessions, grant exchang
 
 ```bash
 npm install @inboxlink/sdk
-# → @inboxlink/sdk@0.1.1
+# → @inboxlink/sdk@0.1.2
 ```
 
-**Companion:** [`@inboxlink/core@0.1.1`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1).
+**Companion:** [`@inboxlink/core@0.1.2`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.2).
 
 ### Filters
 
 | Surface | Status |
 |---------|--------|
 | Production HTTP `GET /v1/grants/:id/messages` | **Live** (`q`, `from` / `to` / `subject`, `label`, `includeSpamTrash`) |
-| npm `@inboxlink/sdk@0.1.1` | **Live** — typed filter options + `apiSecret` |
+| npm `@inboxlink/sdk@0.1.2` | **Live** — typed filter options, `apiSecret`, and `source: "live"` |
+
+**Upgrading from 0.1.1:** `messages.list` reads the synced cache by default, and the server applies `q` / `label` only with `source: "live"`. 0.1.1 had no way to send it, so filters were silently ignored. Pass `source: "live"` (0.1.2+) when you filter; the cache fallback omits it.
+
+```ts
+await il.messages.list(grantId, { q: "newer_than:21d", label: "INBOX", source: "live" });
+```
 
 See [Messages API](Messages-API) for HTTP shape.
 
@@ -76,7 +82,7 @@ const il = new InboxLink({
 });
 ```
 
-## Surface (`@inboxlink/sdk@0.1.1`)
+## Surface (`@inboxlink/sdk@0.1.2`)
 
 | Area | Methods |
 |------|---------|

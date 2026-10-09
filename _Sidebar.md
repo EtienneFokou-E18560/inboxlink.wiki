@@ -20,8 +20,8 @@
 
 **npm**
 
-- [`@inboxlink/core@0.1.1`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.1) — **live**
-- [`@inboxlink/sdk@0.1.1`](https://www.npmjs.com/package/@inboxlink/sdk) — **live** (`apiSecret` + filters)
+- [`@inboxlink/core@0.1.2`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.2) — **live**
+- [`@inboxlink/sdk@0.1.2`](https://www.npmjs.com/package/@inboxlink/sdk) — **live** (`apiSecret` + filters)
 
 **Repo**
 
