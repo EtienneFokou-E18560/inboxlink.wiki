@@ -47,11 +47,11 @@ docker compose up -d   # Postgres recommended
 pnpm --filter @inboxlink/server dev
 ```
 
-Env **names** (no values here): `DATABASE_URL`, `INBOXLINK_MASTER_KEY`, `PUBLIC_BASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, optional `INBOXLINK_MODE` / `INBOXLINK_API_SECRET`, optional `INBOXLINK_WEBHOOK_URL` / `INBOXLINK_WEBHOOK_SECRET` (host event delivery — both required to enable), optional `GMAIL_PUBSUB_TOPIC` / `GMAIL_PUSH_SECRET` / `CRON_SECRET` (Gmail push + cron). Default mode is `single` until you set `multi`. See [`.env.example`](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/.env.example).
+Env **names** (no values here): `DATABASE_URL`, `INBOXLINK_MASTER_KEY`, `PUBLIC_BASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, optional `INBOXLINK_MODE` / `INBOXLINK_API_SECRET`, optional `INBOXLINK_CONNECT_POLICY` (per-tenant Connect rule, `tenantId=reuse`), optional `INBOXLINK_WEBHOOK_URL` / `INBOXLINK_WEBHOOK_SECRET` (host event delivery — both required to enable), optional `GMAIL_PUBSUB_TOPIC` / `GMAIL_PUSH_SECRET` / `CRON_SECRET` (Gmail push + cron). Default mode is `single` until you set `multi`. See [`.env.example`](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/.env.example).
 
 ## Host webhooks
 
-Outbound signed POSTs when URL + secret are both set. Events: `grant.connected`, `grant.needs_reauth`, `sync.completed`, `message.created` (push). Signature: `X-InboxLink-Signature: sha256=<hex>` (HMAC-SHA256 over raw body). Hosts verify with `@inboxlink/sdk` `webhooks.verify`. Delivery failures never break Connect. Details: [host-integration.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/host-integration.md#host-webhooks-signed-events) · [ops-runbook.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/ops-runbook.md).
+Outbound signed POSTs when URL + secret are both set. Events: `grant.connected`, `grant.needs_reauth`, `grant.revoked`, `sync.completed`, `message.created` (push). Signature: `X-InboxLink-Signature: sha256=<hex>` (HMAC-SHA256 over raw body). Hosts verify with `@inboxlink/sdk` `webhooks.verify`. Delivery failures never break Connect. Details: [host-integration.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/host-integration.md#host-webhooks-signed-events) · [ops-runbook.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/ops-runbook.md).
 
 ## Gmail push + async sync (Wave D)
 
@@ -72,7 +72,8 @@ History **404** / expired watch → re-bootstrap without crash. Full detail: [op
 Full runbook: [docs/ops-runbook.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/ops-runbook.md)
 
 - Structured JSON logs (secrets redacted)
-- `needs_reauth` triage
+- `needs_reauth` triage (only when Google refuses the token)
+- Grant health report: `psql "$DATABASE_URL" -f scripts/grant-health-report.sql` (counts by status, age and last sync; no addresses)
 - OAuth callback failure matrix
 - Deploy smoke checklist
 

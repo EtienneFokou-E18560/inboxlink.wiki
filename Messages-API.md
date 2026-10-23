@@ -79,7 +79,13 @@ Inline Gmail history sync (`bootstrap` / `incremental` / `full`). Bootstrap **up
 
 ## Reauth
 
-If Gmail refresh fails on live list/get/sync, responses may return `needs_reauth`. Start a new Connect for the same `externalUserId`; do not reuse an old `public_token`. Store list does not require a refresh token.
+Responses return **409 `needs_reauth`** only when Google requires the person to connect again: the refresh token is refused (`invalid_grant`: revoked, expired, consent withdrawn), Gmail answers 401, or Gmail answers 403 for a reason other than a rate limit. Start a new Connect for the same `externalUserId`; do not reuse an old `public_token`. Temporary failures (Google 5xx, network, rate limits) answer **502 `gmail_unavailable`** and the grant stays `active`. Store list does not require a refresh token.
+
+## Owner check and replaced grants
+
+Every grant route accepts an optional `?externalUserId=`. When the grant now belongs to another of your users (the same mailbox was connected again under a tenant set to `reuse`), the call answers **409 `grant_replaced`** and does nothing. A grant retired by a later Connect answers `grant_replaced` too.
+
+`GET /v1/grants?all=true&limit=&cursor=` lists every grant of the calling tenant, oldest first (ids, `externalUserId`, status, dates, `lastSyncAt`; no address).
 
 ## Details
 

@@ -8,17 +8,17 @@ Host-app HTTP client for InboxLink. Gmail-first: Connect sessions, grant exchang
 
 ```bash
 npm install @inboxlink/sdk
-# → @inboxlink/sdk@0.1.2
+# → @inboxlink/sdk@0.2.0
 ```
 
-**Companion:** [`@inboxlink/core@0.1.2`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.2).
+**Companion:** [`@inboxlink/core`](https://www.npmjs.com/package/@inboxlink/core) of the same version.
 
 ### Filters
 
 | Surface | Status |
 |---------|--------|
 | Production HTTP `GET /v1/grants/:id/messages` | **Live** (`q`, `from` / `to` / `subject`, `label`, `includeSpamTrash`) |
-| npm `@inboxlink/sdk@0.1.2` | **Live** — typed filter options, `apiSecret`, and `source: "live"` |
+| npm `@inboxlink/sdk@0.1.2`+ | **Live** — typed filter options, `apiSecret`, and `source: "live"` |
 
 **Upgrading from 0.1.1:** `messages.list` reads the synced cache by default, and the server applies `q` / `label` only with `source: "live"`. 0.1.1 had no way to send it, so filters were silently ignored. Pass `source: "live"` (0.1.2+) when you filter; the cache fallback omits it.
 
@@ -57,7 +57,7 @@ Omit `apiSecret` only against a **`single`**-mode self-host. Against Production,
 
 ### Webhooks
 
-When operators set `INBOXLINK_WEBHOOK_URL` + `INBOXLINK_WEBHOOK_SECRET` on InboxLink, your host receives signed POSTs (`grant.connected`, `grant.needs_reauth`, `sync.completed`, `message.created`). Verify with the raw body:
+When operators set `INBOXLINK_WEBHOOK_URL` + `INBOXLINK_WEBHOOK_SECRET` on InboxLink, your host receives signed POSTs (`grant.connected`, `grant.needs_reauth`, `grant.revoked`, `sync.completed`, `message.created`). Verify with the raw body:
 
 ```ts
 const ok = il.webhooks.verify({
@@ -82,13 +82,22 @@ const il = new InboxLink({
 });
 ```
 
-## Surface (`@inboxlink/sdk@0.1.2`)
+## 0.2.0: reconnects, owners and clean-up
+
+- **Connect rule per tenant** (server `INBOXLINK_CONNECT_POLICY`, `tenantId=reuse`): a reconnect of an address the tenant already has keeps the same `grantId` and its cached messages, back to `active`, owned by the user who connected. Unlisted tenants keep `replace` (new grant; the old one retired, 409 `grant_replaced`).
+- `link.createSession({ externalUserId, redirectUri, replacesGrantId })`: when your app asked the person and they chose to replace a mailbox, name it; a different address then retires it. Without it, a different address is added next to the existing ones.
+- `{ externalUserId }` on `messages.list` / `get` / `iterate`, `grants.sync` / `getSyncJob` / `revoke`: answers **409 `grant_replaced`** when the grant now belongs to another of your users.
+- `grants.listAll({ limit, cursor })` / `grants.iterateAll()`: every grant of your tenant (ids, owner, status, dates, `lastSyncAt`; no address).
+- Webhook `grant.revoked` (`reason: "replaced" | "reassigned"`, `externalUserId` = the user who lost it): handle like 409 `grant_replaced`.
+- `needs_reauth` only when Google requires a reconnect (refresh `invalid_grant`, Gmail 401, non-rate-limit 403). Temporary failures answer 502 `gmail_unavailable` and the grant stays `active`.
+
+## Surface (`@inboxlink/sdk@0.2.0`)
 
 | Area | Methods |
 |------|---------|
-| Connect | `createConnectSession`, `completeConnect` |
+| Connect | `createConnectSession`, `completeConnect`, `link.createSession` (`replacesGrantId`) |
 | Helpers | `parseConnectRedirect`, `connectUrlForToken`, `INBOXLINK_PRODUCTION_URL` |
-| Grants | `grants.exchange`, `grants.list`, `grants.revoke`, `grants.sync`, `grants.getSyncJob` |
+| Grants | `grants.exchange`, `grants.list`, `grants.listAll`, `grants.iterateAll`, `grants.revoke`, `grants.sync`, `grants.getSyncJob` |
 | Messages | `messages.list`, `messages.get`, `messages.iterate` |
 | Webhooks | `webhooks.verify` (HMAC over raw body; use with server-delivered events) |
 

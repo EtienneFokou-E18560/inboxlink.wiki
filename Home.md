@@ -6,8 +6,8 @@
 
 | Package | npm today | Notes |
 |---------|-----------|-------|
-| [`@inboxlink/core`](https://www.npmjs.com/package/@inboxlink/core/v/0.1.2) | **0.1.2** | Types / crypto helpers |
-| [`@inboxlink/sdk`](https://www.npmjs.com/package/@inboxlink/sdk) | **0.1.2** | Install: `npm i @inboxlink/sdk` — includes `apiSecret` + list filters |
+| [`@inboxlink/core`](https://www.npmjs.com/package/@inboxlink/core) | **0.2.0** | Types / crypto helpers |
+| [`@inboxlink/sdk`](https://www.npmjs.com/package/@inboxlink/sdk) | **0.2.0** | Install: `npm i @inboxlink/sdk` — `apiSecret`, list filters; 0.2.0 adds the per-tenant Connect rule, `grants.listAll`, owner checks and `grant.revoked` ([SDK](SDK)) |
 
 ## Production surfaces
 

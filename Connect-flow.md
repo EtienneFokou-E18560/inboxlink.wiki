@@ -28,7 +28,20 @@ Host backend                    InboxLink                         User browser
 
 `POST /v1/link/sessions` with `externalUserId`, `redirectUri`, optional `products` (default `["messages"]`), plus `Authorization: Bearer <INBOXLINK_API_SECRET>` against Production.
 
+Optional `replacesGrantId`: the same user's grant this Connect replaces, when your app asked the person whether to add the new mailbox next to the existing one or replace it and they chose replace. If they connect a different address, that grant is retired. A grant that is not this user's in your tenant is refused (400 `invalid_replaces_grant`).
+
 Response includes `connectUrl` — send the browser there.
+
+## Same mailbox connected again
+
+Per tenant (`INBOXLINK_CONNECT_POLICY` on the server):
+
+| Setting | Same address as a live grant | Different address |
+|---------|------------------------------|-------------------|
+| `replace` (default) | New grant; the old one retired (`revoked`, 409 `grant_replaced`, token and cache deleted) | Added, or replaces the grant named by `replacesGrantId` |
+| `reuse` | Same `grantId`: fresh token, cache kept, `active`, owned by the user who connected | Added, or replaces the grant named by `replacesGrantId` |
+
+A user who loses a mailbox this way gets a `grant.revoked` webhook.
 
 `redirectUri` is **your** callback (receives `public_token`), not Google’s OAuth redirect.
 
