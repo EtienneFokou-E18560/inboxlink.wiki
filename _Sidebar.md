@@ -1,31 +1,10 @@
-**InboxLink**
+**InboxLink docs have moved to [getinboxlink.vercel.app](https://getinboxlink.vercel.app/)**
 
-- [Home](Home)
-- [Quick start](Quick-start)
-- [Connect flow](Connect-flow)
-- [Messages API](Messages-API)
-- [SDK](SDK)
-- [Self-host / ops](Self-host-ops)
-- [Security](Security)
-
----
-
-**Production** (`mode: multi`)
-
-- [`/home`](https://inboxlink-two.vercel.app/home) — landing
-- [`/status`](https://inboxlink-two.vercel.app/status) — human health
-- [`/health`](https://inboxlink-two.vercel.app/health) — JSON (public)
-- [`/docs`](https://inboxlink-two.vercel.app/docs) — docs hub
-- Host APIs need Bearer / `apiSecret`
-
-**npm**
-
-- [`@inboxlink/core@0.2.0`](https://www.npmjs.com/package/@inboxlink/core/v/0.2.0) — **live**
-- [`@inboxlink/sdk@0.2.0`](https://www.npmjs.com/package/@inboxlink/sdk) — **live** (Connect rule, `listAll`, `grant.revoked`)
-
-**Repo**
-
-- [GitHub README](https://github.com/EtienneFokou-E18560/inboxlink#readme)
-- [host-integration.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/host-integration.md)
-- [ops-runbook.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/docs/ops-runbook.md)
-- [SECURITY.md](https://github.com/EtienneFokou-E18560/inboxlink/blob/main/SECURITY.md)
+- [Quick start](https://getinboxlink.vercel.app/quick-start/)
+- [Connect flow](https://getinboxlink.vercel.app/guides/connect-flow/)
+- [Messages API](https://getinboxlink.vercel.app/guides/messages/)
+- [Sync and webhooks](https://getinboxlink.vercel.app/guides/sync-and-webhooks/)
+- [SDK reference](https://getinboxlink.vercel.app/reference/sdk/)
+- [Self-hosting](https://getinboxlink.vercel.app/operate/self-host/)
+- [Security](https://getinboxlink.vercel.app/security/)
+- [For mailbox owners](https://getinboxlink.vercel.app/for-mailbox-owners/)
